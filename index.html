@@ -1,0 +1,1092 @@
+<!DOCTYPE html>
+<html lang="gu">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <meta name="theme-color" content="#2e7d32" />
+  <link rel="manifest" href="manifest.json" />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Gujarati:wght@400;500;600&display=swap" rel="stylesheet" />
+  <title>દૈનિક વ્યવસાય રેકોર્ડ</title>
+  <style>
+    :root {
+      --primary-bg: #000;
+      --container-bg: #111;
+      --input-bg: #222;
+      --gold: gold;
+      --text-color: #fff;
+      --border-radius: 12px;
+      --font-size-base: 16px;
+      --font-size-lg: 18px;
+      --font-size-sm: 14px;
+    }
+    
+    * {
+      box-sizing: border-box;
+    }
+    
+    body {
+      background-color: var(--primary-bg);
+      color: var(--text-color);
+      font-family: 'Noto Sans Gujarati', 'Segoe UI', sans-serif;
+      margin: 0;
+      padding: 1rem;
+      font-size: var(--font-size-base);
+      line-height: 1.6;
+    }
+    
+    .container {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 2rem;
+      border-radius: var(--border-radius);
+      background-color: var(--container-bg);
+      box-shadow: 0 0 15px rgba(255, 215, 0, 0.3);
+    }
+    
+    h1 {
+      color: var(--gold);
+      text-align: center;
+      margin-bottom: 1.5rem;
+      font-size: 2rem;
+      font-weight: 600;
+      letter-spacing: 0.5px;
+    }
+    
+    h2 {
+      color: var(--gold);
+      margin-top: 2rem;
+      font-size: 1.5rem;
+      border-bottom: 1px solid #333;
+      padding-bottom: 0.5rem;
+    }
+    
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+      gap: 1rem;
+      margin-bottom: 1.5rem;
+    }
+    
+    form input, form button, select {
+      width: 100%;
+      margin: 0.5rem 0;
+      padding: 0.8rem;
+      border-radius: 8px;
+      border: 1px solid #333;
+      background: var(--input-bg);
+      color: var(--text-color);
+      font-size: var(--font-size-base);
+    }
+    
+    form input::placeholder {
+      color: #aaa;
+    }
+    
+    form button {
+      background: var(--gold);
+      color: black;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s;
+      border: none;
+      grid-column: 1 / -1;
+      margin-top: 1rem;
+    }
+    
+    form button:hover {
+      background: #ffd700;
+      transform: translateY(-2px);
+      box-shadow: 0 4px 8px rgba(255, 215, 0, 0.4);
+    }
+    
+    .filter-section {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 1rem;
+      align-items: center;
+      margin-bottom: 1.5rem;
+      padding: 1rem;
+      background-color: var(--input-bg);
+      border-radius: var(--border-radius);
+    }
+    
+    .filter-section select {
+      width: auto;
+      min-width: 120px;
+      margin: 0;
+    }
+    
+    #showMonthBtn, #showArchivesBtn {
+      padding: 0.8rem 1.5rem;
+      background: var(--gold);
+      color: black;
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+      font-weight: 600;
+      white-space: nowrap;
+    }
+    
+    .table-container {
+      overflow-x: auto;
+      margin-top: 2rem;
+      border-radius: var(--border-radius);
+      background-color: var(--container-bg);
+      position: relative;
+    }
+    
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      color: var(--text-color);
+      min-width: 1000px;
+    }
+    
+    th, td {
+      padding: 0.8rem;
+      border: 1px solid #333;
+      text-align: center;
+      font-size: var(--font-size-base);
+    }
+    
+    th {
+      background: var(--input-bg);
+      color: var(--gold);
+      font-weight: 600;
+      position: sticky;
+      top: 0;
+    }
+    
+    tr {
+      background: #1a1a1a;
+    }
+    
+    tr:nth-child(even) {
+      background: #1f1f1f;
+    }
+    
+    .action-btn {
+      padding: 0.5rem 1rem;
+      background: #d32f2f;
+      color: white;
+      border: none;
+      border-radius: 4px;
+      cursor: pointer;
+      font-size: var(--font-size-sm);
+      transition: background 0.2s;
+    }
+    
+    .action-btn:hover {
+      background: #b71c1c;
+    }
+    
+    .restore-btn {
+      padding: 0.5rem 1rem;
+      background: #2e7d32;
+      color: white;
+      border: none;
+      border-radius: 4px;
+      cursor: pointer;
+      font-size: var(--font-size-sm);
+      transition: background 0.2s;
+    }
+    
+    .restore-btn:hover {
+      background: #1b5e20;
+    }
+    
+    #downloadPdfBtn {
+      margin-top: 1.5rem;
+      padding: 0.8rem 1.5rem;
+      background: var(--gold);
+      color: #000;
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+      font-weight: 600;
+      display: block;
+      width: 100%;
+      transition: all 0.2s;
+    }
+    
+    #downloadPdfBtn:hover {
+      background: #ffd700;
+      transform: translateY(-2px);
+      box-shadow: 0 4px 8px rgba(255, 215, 0, 0.4);
+    }
+    
+    #noEntries {
+      text-align: center;
+      padding: 2rem;
+      color: #aaa;
+      font-style: italic;
+    }
+    
+    .archive-list {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+      gap: 1rem;
+      margin-top: 1rem;
+    }
+    
+    .archive-item {
+      background: var(--input-bg);
+      padding: 1rem;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: all 0.2s;
+      text-align: center;
+    }
+    
+    .archive-item:hover {
+      background: #333;
+      transform: translateY(-2px);
+    }
+    
+    /* Improved responsive design */
+    @media (max-width: 1024px) {
+      .container {
+        padding: 1.5rem;
+      }
+      
+      h1 {
+        font-size: 1.8rem;
+      }
+      
+      .form-grid {
+        grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+      }
+    }
+    
+    @media (max-width: 768px) {
+      body {
+        padding: 0.5rem;
+        font-size: var(--font-size-lg);
+      }
+      
+      .container {
+        padding: 1rem;
+        border-radius: 8px;
+      }
+      
+      h1 {
+        font-size: 1.6rem;
+        margin-bottom: 1rem;
+      }
+      
+      .form-grid {
+        grid-template-columns: 1fr;
+        gap: 0.8rem;
+      }
+      
+      form input, form button, select {
+        padding: 0.9rem;
+        font-size: var(--font-size-lg);
+      }
+      
+      .filter-section {
+        flex-direction: column;
+        align-items: stretch;
+      }
+      
+      .filter-section select {
+        width: 100%;
+      }
+      
+      th, td {
+        padding: 0.7rem;
+        font-size: var(--font-size-sm);
+      }
+      
+      .archive-list {
+        grid-template-columns: 1fr;
+      }
+    }
+    
+    @media (max-width: 480px) {
+      body {
+        font-size: var(--font-size-lg);
+      }
+      
+      .container {
+        padding: 0.8rem;
+      }
+      
+      h1 {
+        font-size: 1.4rem;
+      }
+      
+      form input, form button, select {
+        padding: 0.8rem;
+        font-size: var(--font-size-lg);
+      }
+      
+      th, td {
+        padding: 0.5rem;
+        font-size: var(--font-size-sm);
+      }
+      
+      .action-btn, .restore-btn {
+        padding: 0.4rem 0.8rem;
+        font-size: 0.8rem;
+      }
+    }
+    
+    /* High contrast mode for better readability */
+    @media (prefers-contrast: high) {
+      :root {
+        --text-color: #fff;
+        --input-bg: #000;
+        --container-bg: #111;
+      }
+      
+      form input, select {
+        border: 2px solid var(--gold);
+      }
+      
+      tr {
+        background: #000;
+      }
+      
+      tr:nth-child(even) {
+        background: #111;
+      }
+    }
+    
+    /* Larger text for older users */
+    .text-large {
+      font-size: 1.2rem;
+    }
+    
+    /* Focus styles for accessibility */
+    button:focus, input:focus, select:focus {
+      outline: 2px solid var(--gold);
+      outline-offset: 2px;
+    }
+    
+    .hidden {
+      display: none;
+    }
+    
+    .tabs {
+      display: flex;
+      margin-bottom: 1rem;
+      border-bottom: 1px solid #333;
+    }
+    
+    .tab {
+      padding: 0.8rem 1.5rem;
+      background: var(--input-bg);
+      border: none;
+      color: var(--text-color);
+      cursor: pointer;
+      font-weight: 600;
+      border-radius: 8px 8px 0 0;
+      margin-right: 0.5rem;
+    }
+    
+    .tab.active {
+      background: var(--gold);
+      color: black;
+    }
+    
+    .archive-search {
+      margin-bottom: 1rem;
+      display: flex;
+      gap: 1rem;
+    }
+    
+    .archive-search input {
+      flex: 1;
+      padding: 0.8rem;
+      border-radius: 8px;
+      border: 1px solid #333;
+      background: var(--input-bg);
+      color: var(--text-color);
+    }
+  </style>
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+</head>
+
+<body>
+  <div class="container">
+    <h1>દૈનિક વ્યવસાય રેકોર્ડ</h1>
+
+    <!-- Language Selector -->
+    <div style="text-align:right; margin-bottom:1rem;">
+      <select id="languageSelector" style="padding:0.5rem; border-radius:8px;">
+        <option value="gu">ગુજરાતી</option>
+        <option value="en">English</option>
+        <option value="hi">हिन्दी</option>
+        <!-- Add more languages here -->
+      </select>
+    </div>
+    
+    <div class="tabs">
+      <button class="tab active" id="currentTab">વર્તમાન મહિનો</button>
+      <button class="tab" id="archiveTab">જૂનાં રેકોર્ડ</button>
+    </div>
+    
+    <div id="currentMonthSection">
+      <form id="entryForm">
+        <div class="form-grid">
+          <input type="date" id="date" required class="text-large" />
+          <input type="number" id="dailyCollection" placeholder="ડેલી" required class="text-large" />
+          <input type="number" id="work" placeholder="કામ" required class="text-large" />
+          <input type="number" id="google" placeholder="ગૂગલ" required class="text-large" />
+          <input type="number" id="earned" placeholder="ઉપાડ" required class="text-large" />
+          <input type="text" id="googleExpenseNote" placeholder="ગૂગલ ખર્ચ નૌંઘ" class="text-large" />
+          <input type="number" id="googlePay" placeholder="ગૂગલ પે" class="text-large" />
+          <input type="text" id="cashExpenseNote" placeholder="રોકડ ખર્ચ નૌંઘ" class="text-large" />
+          <input type="number" id="totalExpense" placeholder="રોકડ ખર્ચ" class="text-large" />
+        </div>
+        <button type="submit" class="text-large">એન્ટ્રી ઉમેરો</button>
+      </form>
+
+      <div class="filter-section">
+        <select id="yearSelector" class="text-large">
+          <!-- Years will be populated by JS -->
+        </select>
+        <select id="monthSelector" class="text-large">
+          <!-- Months will be populated by JS -->
+        </select>
+        <button id="showMonthBtn" class="text-large">મહિનો બતાવો</button>
+      </div>
+
+      <h2>વર્તમાન મહિનો: <span id="currentMonthDisplay"></span></h2>
+      <div class="table-container">
+        <table id="entriesTable">
+          <thead>
+            <tr>
+              <th>ક્રમ સંખ્યા</th>
+              <th>તારીખ</th>
+              <th>ડેલી</th>
+              <th>કામ</th>
+              <th>ગૂગલ</th>
+              <th>કુલ કામ</th>
+              <th>ઉપાડ</th>
+              <th>જમા</th>
+              <th>ગૂગલ ખર્ચ નૌંઘ</th>
+              <th>ગૂગલ પે</th>
+              <th>રોકડ ખર્ચ નૌંઘ</th>
+              <th>રોકડ ખર્ચ</th>
+              <th>એકશન</th>
+            </tr>
+          </thead>
+          <tbody></tbody>
+          <tfoot></tfoot>
+        </table>
+      </div>
+      
+      <button id="downloadPdfBtn" class="text-large">PDF ડાઉનલોડ કરો</button>
+      <button id="downloadBackupBtn" class="text-large">💾 બેકઅપ સેવ કરો</button>
+      <button id="archiveNowBtn" class="text-large">📦 આ મહિનો આર્કાઇવ કરો</button>
+
+      <p id="noEntries">કોઈ એન્ટ્રી નથી.</p>
+    </div>
+
+    <div id="archivesSection" class="hidden">
+      <div class="archive-search">
+        <input type="text" id="archiveSearch" placeholder="મહિનો શોધો..." class="text-large">
+        <button id="searchArchiveBtn" class="text-large">શોધો</button>
+      </div>
+      
+      <h2>જૂનાં મહિનાઓનાં રેકોર્ડ</h2>
+      <div id="archivesList" class="archive-list">
+        <!-- Archived months will be populated here -->
+      </div>
+    </div>
+  </div>
+
+  <script>
+const translations = {
+  gu: {
+    title: "દૈનિક વ્યવસાય રેકોર્ડ",
+    addEntry: "એન્ટ્રી ઉમેરો",
+    edit: "એડિટ",
+    delete: "કાઢી નાખો",
+    total: "કુલ",
+    noEntries: "કોઈ એન્ટ્રી નથી.",
+    showMonth: "મહિનો બતાવો",
+    downloadPdf: "PDF ડાઉનલોડ કરો",
+    backup: "💾 બેકઅપ સેવ કરો",
+    archive: "📦 આ મહિનો આર્કાઇવ કરો",
+    currentMonth: "વર્તમાન મહિનો",
+    archiveTab: "જૂનાં રેકોર્ડ",
+    search: "શોધો",
+    searchPlaceholder: "મહિનો શોધો...",
+    oldRecords: "જૂનાં મહિનાઓનાં રેકોર્ડ",
+    entries: "એન્ટ્રીઝ"
+  },
+  en: {
+    title: "Daily Business Record",
+    addEntry: "Add Entry",
+    edit: "Edit",
+    delete: "Delete",
+    total: "Total",
+    noEntries: "No entries.",
+    showMonth: "Show Month",
+    downloadPdf: "Download PDF",
+    backup: "💾 Save Backup",
+    archive: "📦 Archive This Month",
+    currentMonth: "Current Month",
+    archiveTab: "Old Records",
+    search: "Search",
+    searchPlaceholder: "Search month...",
+    oldRecords: "Old Month Records",
+    entries: "Entries"
+  },
+  hi: {
+    title: "दैनिक व्यवसाय रिकॉर्ड",
+    addEntry: "एंट्री जोड़ें",
+    edit: "संपादित करें",
+    delete: "हटाएं",
+    total: "कुल",
+    noEntries: "कोई एंट्री नहीं है।",
+    showMonth: "महीना दिखाएं",
+    downloadPdf: "PDF डाउनलोड करें",
+    backup: "💾 बैकअप सेव करें",
+    archive: "📦 इस महीने को आर्काइव करें",
+    currentMonth: "वर्तमान महीना",
+    archiveTab: "पुराने रिकॉर्ड",
+    search: "खोजें",
+    searchPlaceholder: "महीना खोजें...",
+    oldRecords: "पुराने महीनों के रिकॉर्ड",
+    entries: "एंट्रीज़"
+  }
+  // Add more languages here
+};
+
+function setLanguage(lang) {
+  const t = translations[lang] || translations.gu;
+  document.title = t.title;
+  document.querySelector('h1').textContent = t.title;
+  document.querySelector('button[type="submit"]').textContent = t.addEntry;
+  document.getElementById('showMonthBtn').textContent = t.showMonth;
+  document.getElementById('downloadPdfBtn').textContent = t.downloadPdf;
+  document.getElementById('downloadBackupBtn').textContent = t.backup;
+  document.getElementById('archiveNowBtn').textContent = t.archive;
+  document.getElementById('currentTab').textContent = t.currentMonth;
+  document.getElementById('archiveTab').textContent = t.archiveTab;
+  document.getElementById('searchArchiveBtn').textContent = t.search;
+  document.getElementById('archiveSearch').placeholder = t.searchPlaceholder;
+  document.querySelector('h2').childNodes[0].textContent = t.currentMonth + ": ";
+  document.getElementById('noEntries').textContent = t.noEntries;
+  document.querySelector('#archivesSection h2').textContent = t.oldRecords;
+  // Update table headers if needed
+  // Update action buttons in table
+  document.querySelectorAll('.editEntry').forEach(btn => btn.textContent = t.edit);
+  document.querySelectorAll('.clearEntry').forEach(btn => btn.textContent = t.delete);
+  document.querySelectorAll('.restore-btn').forEach(btn => btn.textContent = t.search);
+  document.querySelectorAll('.archive-item').forEach(item => {
+    const entriesDiv = item.querySelector('div:nth-child(2)');
+    if (entriesDiv) entriesDiv.textContent = t.entries + ": " + entriesDiv.textContent.split(":")[1];
+  });
+  // Update total row
+  document.querySelectorAll('tfoot td[colspan="2"]').forEach(td => td.textContent = t.total);
+}
+
+document.getElementById('languageSelector').addEventListener('change', function() {
+  setLanguage(this.value);
+});
+
+// Set default language on load
+document.addEventListener('DOMContentLoaded', function() {
+  setLanguage(document.getElementById('languageSelector').value);
+});
+  </script>
+
+  <script>
+  // ✅ Manual Archive
+  document.getElementById('archiveNowBtn').addEventListener('click', () => {
+    const currentMonthKey = new Date().toISOString().slice(0, 7); // YYYY-MM
+    let entries = JSON.parse(localStorage.getItem(currentMonthKey)) || [];
+
+    if (entries.length === 0) {
+      alert("આ મહિને કોઈ એન્ટ્રી નથી.");
+      return;
+    }
+
+    if (confirm("શું તમે આ મહિના ને Archive માં ખસેડવા માંગો છો?")) {
+      // Archive માં સંગ્રહ
+      localStorage.setItem(`archive-${currentMonthKey}`, JSON.stringify(entries));
+
+      // Current month ખાલી
+      localStorage.removeItem(currentMonthKey);
+
+      alert("મહિનો સફળતાપૂર્વક Archive થયો!");
+      location.reload(); // પેજ રિલોડ કરીને તાજું view
+    }
+  });
+</script>
+
+
+  <script>
+  // ✅ Backup Download (Save All Data)
+  document.getElementById('downloadBackupBtn').addEventListener('click', function () {
+    const allData = {};
+    for (let i = 0; i < localStorage.length; i++) {
+      const key = localStorage.key(i);
+      // ફક્ત અમારી month/archives કીઓ સેવ કરવા
+      if (key.match(/^\d{4}-\d{2}$/) || key.startsWith("archive-")) {
+        allData[key] = JSON.parse(localStorage.getItem(key));
+      }
+    }
+
+    if (Object.keys(allData).length === 0) {
+      alert("કોઈ ડેટા મળ્યો નથી.");
+      return;
+    }
+
+    const blob = new Blob([JSON.stringify(allData, null, 2)], { type: 'application/json' });
+    const link = document.createElement('a');
+    link.href = URL.createObjectURL(blob);
+    link.download = 'business-backup.json';
+    link.click();
+  });
+</script>
+
+
+  <script>
+    const entryForm = document.getElementById('entryForm');
+    const entriesTableBody = document.querySelector('#entriesTable tbody');
+    const noEntriesMsg = document.getElementById('noEntries');
+    const currentMonthDisplay = document.getElementById('currentMonthDisplay');
+    const currentMonthSection = document.getElementById('currentMonthSection');
+    const archivesSection = document.getElementById('archivesSection');
+    const archivesList = document.getElementById('archivesList');
+    const currentTab = document.getElementById('currentTab');
+    const archiveTab = document.getElementById('archiveTab');
+    const archiveSearch = document.getElementById('archiveSearch');
+    const searchArchiveBtn = document.getElementById('searchArchiveBtn');
+
+    const gujaratiDays = ["રવિવાર", "સોમવાર", "મંગળવાર", "બુધવાર", "ગુરુવાર", "શુક્રવાર", "શનિવાર"];
+    const gujaratiMonths = ["જાન્યુઆરી", "ફેબ્રુઆરી", "માર્ચ", "એપ્રિલ", "મે", "જૂન", "જુલાઈ", "ઑગસ્ટ", "સપ્ટેમ્બર", "ઑક્ટોબર", "નવેમ્બર", "ડિસેમ્બર"];
+    
+    function getGujaratiDayName(dateString) {
+      const date = new Date(dateString);
+      return gujaratiDays[date.getDay()];
+    }
+
+    function getGujaratiMonthName(month) {
+      return gujaratiMonths[month - 1] || month;
+    }
+
+    let entries = [];
+    let currentMonthKey = getCurrentMonthKey();
+
+    function getCurrentMonthKey() {
+      const now = new Date();
+      return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}`;
+    }
+
+    function getMonthKeyFromDate(date) {
+      const d = new Date(date);
+      return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`;
+    }
+
+    function loadCurrentMonthEntries() {
+      entries = JSON.parse(localStorage.getItem(currentMonthKey) || '[]');
+      updateCurrentMonthDisplay();
+    }
+
+    function saveEntries() {
+      localStorage.setItem(currentMonthKey, JSON.stringify(entries));
+    }
+
+    function updateCurrentMonthDisplay() {
+      const [year, month] = currentMonthKey.split('-');
+      currentMonthDisplay.textContent = `${getGujaratiMonthName(parseInt(month))} ${year}`;
+    }
+
+    function checkMonthChangeAndArchive() {
+      const storedMonth = localStorage.getItem('lastSavedMonth');
+      const nowMonth = getCurrentMonthKey();
+
+      if (storedMonth && storedMonth !== nowMonth) {
+        // Archive the previous month's data if it exists and has entries
+        const previousMonthEntries = JSON.parse(localStorage.getItem(storedMonth) || '[]');
+        if (previousMonthEntries.length > 0) {
+          // Save to archives with a specific key format
+          localStorage.setItem(`archive-${storedMonth}`, JSON.stringify(previousMonthEntries));
+          
+          // Clear the previous month's data from regular storage
+          localStorage.removeItem(storedMonth);
+        }
+      }
+      
+      // Update the last saved month to current month
+      localStorage.setItem('lastSavedMonth', nowMonth);
+      currentMonthKey = nowMonth;
+      loadCurrentMonthEntries();
+    }
+
+    function populateArchivesList(searchTerm = '') {
+      archivesList.innerHTML = '';
+      let hasArchives = false;
+      const archiveKeys = [];
+      
+      // Collect all archive keys
+      for (let i = 0; i < localStorage.length; i++) {
+        const key = localStorage.key(i);
+        if (key.startsWith('archive-')) {
+          archiveKeys.push(key);
+        }
+      }
+      
+      // Sort archives by date (newest first)
+      archiveKeys.sort().reverse();
+      
+      // Filter by search term if provided
+      const filteredKeys = searchTerm ? 
+        archiveKeys.filter(key => {
+          const monthYear = key.replace('archive-', '');
+          const [year, month] = monthYear.split('-');
+          const monthName = getGujaratiMonthName(parseInt(month));
+          return monthName.toLowerCase().includes(searchTerm.toLowerCase()) || 
+                 year.includes(searchTerm);
+        }) : 
+        archiveKeys;
+      
+      if (filteredKeys.length === 0) {
+        archivesList.innerHTML = '<p>કોઈ આર્કાઇવ મળ્યું નથી</p>';
+        return;
+      }
+      
+      filteredKeys.forEach(key => {
+        hasArchives = true;
+        const monthYear = key.replace('archive-', '');
+        const [year, month] = monthYear.split('-');
+        const archiveData = JSON.parse(localStorage.getItem(key) || '[]');
+        
+        const archiveItem = document.createElement('div');
+        archiveItem.className = 'archive-item';
+        archiveItem.innerHTML = `
+          <div><strong>${getGujaratiMonthName(parseInt(month))} ${year}</strong></div>
+          <div>એન્ટ્રીઝ: ${archiveData.length}</div>
+          <button class="restore-btn" data-key="${key}">જુઓ</button>
+        `;
+        archivesList.appendChild(archiveItem);
+      });
+      
+      // Add event listeners to view buttons
+      document.querySelectorAll('.restore-btn').forEach(btn => {
+        btn.addEventListener('click', function() {
+          const archiveKey = this.getAttribute('data-key');
+          viewArchive(archiveKey);
+          
+          // Switch to current tab to show the data
+          currentTab.click();
+        });
+      });
+    }
+
+    function viewArchive(archiveKey) {
+      const archiveData = JSON.parse(localStorage.getItem(archiveKey) || '[]');
+      const monthYear = archiveKey.replace('archive-', '');
+      
+      // Set current month to the archive month
+      currentMonthKey = monthYear;
+      entries = archiveData;
+      saveEntries();
+      renderEntries();
+      
+      // Update the filter selectors to show the archived month
+      const [year, month] = monthYear.split('-');
+      document.getElementById('yearSelector').value = year;
+      document.getElementById('monthSelector').value = month;
+      
+      updateCurrentMonthDisplay();
+    }
+
+    // Initialize the application
+    checkMonthChangeAndArchive();
+
+    // Tab functionality
+    currentTab.addEventListener('click', () => {
+      currentTab.classList.add('active');
+      archiveTab.classList.remove('active');
+      currentMonthSection.classList.remove('hidden');
+      archivesSection.classList.add('hidden');
+    });
+
+    archiveTab.addEventListener('click', () => {
+      archiveTab.classList.add('active');
+      currentTab.classList.remove('active');
+      archivesSection.classList.remove('hidden');
+      currentMonthSection.classList.add('hidden');
+      populateArchivesList();
+    });
+
+    // Archive search functionality
+    searchArchiveBtn.addEventListener('click', () => {
+      populateArchivesList(archiveSearch.value);
+    });
+
+    archiveSearch.addEventListener('keypress', (e) => {
+      if (e.key === 'Enter') {
+        populateArchivesList(archiveSearch.value);
+      }
+    });
+
+    // Populate monthSelector with available months from localStorage
+    function populateYearMonthSelectors() {
+      const yearSelector = document.getElementById('yearSelector');
+      const monthSelector = document.getElementById('monthSelector');
+      yearSelector.innerHTML = '';
+      monthSelector.innerHTML = '';
+
+      // Years from 2020 to current year + 1
+      const currentYear = new Date().getFullYear();
+      for (let y = 2020; y <= currentYear + 1; y++) {
+        const opt = document.createElement('option');
+        opt.value = y;
+        opt.textContent = y;
+        yearSelector.appendChild(opt);
+      }
+
+      // Months
+      for (let m = 1; m <= 12; m++) {
+        const opt = document.createElement('option');
+        opt.value = String(m).padStart(2, '0');
+        opt.textContent = m;
+        monthSelector.appendChild(opt);
+      }
+
+      // Set current year/month as selected
+      const [currentYearStr, currentMonthStr] = currentMonthKey.split('-');
+      yearSelector.value = currentYearStr;
+      monthSelector.value = currentMonthStr;
+    }
+
+    document.getElementById('showMonthBtn').addEventListener('click', () => {
+      const year = document.getElementById('yearSelector').value;
+      const month = document.getElementById('monthSelector').value;
+      const key = `${year}-${month}`;
+      
+      // Check if this is an archived month
+      const archiveKey = `archive-${key}`;
+      if (localStorage.getItem(archiveKey)) {
+        viewArchive(archiveKey);
+      } else {
+        currentMonthKey = key;
+        loadCurrentMonthEntries();
+        renderEntries();
+      }
+    });
+
+    // Call this after DOM is ready
+    populateYearMonthSelectors();
+    updateCurrentMonthDisplay();
+
+    // Only show entries for the selected month in the table
+    function renderEntries() {
+      entriesTableBody.innerHTML = '';
+      let totalDaily = 0, totalWork = 0, totalGoogle = 0, totalTotalWork = 0, totalEarned = 0, totalDeposited = 0;
+      let totalGooglePay = 0, totalGoogleExpense = '', totalCashExpenseNote = '', totalTotalExpense = 0;
+
+      if (entries.length === 0) {
+        noEntriesMsg.style.display = 'block';
+      } else {
+        noEntriesMsg.style.display = 'none';
+        entries.forEach((entry, index) => {
+          const tr = document.createElement('tr');
+
+          function formatDate(dateString) {
+            const [year, month, day] = dateString.split('-');
+            return `${day}-${month}-${year}`;
+          }
+
+          const gujaratiDay = entry.gujaratiDay || getGujaratiDayName(entry.date);
+
+          tr.innerHTML = `
+            <td>${index + 1}</td>
+            <td>${formatDate(entry.date)} (${gujaratiDay})</td>
+            <td>${entry.dailyCollection}</td>
+            <td>${entry.work}</td>
+            <td>${entry.google}</td>
+            <td>${entry.totalWork}</td>
+            <td>${entry.earned}</td>
+            <td>${entry.deposited}</td>
+            <td>${entry.googleExpense}</td>
+            <td>${entry.googlePay}</td>
+            <td>${entry.cashExpenseNote || ''}</td>
+            <td>${entry.totalExpense}</td>
+            <td>
+              <button class="action-btn editEntry" data-index="${index}">એડિટ</button>
+              <button class="action-btn clearEntry" data-index="${index}">કાઢી નાખો</button>
+            </td>
+          `;
+          entriesTableBody.appendChild(tr);
+
+          // Subtotals
+          totalDaily += Number(entry.dailyCollection) || 0;
+          totalWork += Number(entry.work) || 0;
+          totalGoogle += Number(entry.google) || 0;
+          totalTotalWork += Number(entry.totalWork) || 0;
+          totalEarned += Number(entry.earned) || 0;
+          totalDeposited += Number(entry.deposited) || 0;
+          totalGooglePay += Number(entry.googlePay) || 0;
+          totalTotalExpense += Number(entry.totalExpense) || 0;
+        });
+
+        // Add subtotal row
+        const tfoot = document.querySelector('#entriesTable tfoot') || document.createElement('tfoot');
+        tfoot.innerHTML = `
+          <tr style="background:#222;color:gold;font-weight:bold;">
+            <td colspan="2">કુલ</td>
+            <td>${totalDaily}</td>
+            <td>${totalWork}</td>
+            <td>${totalGoogle}</td>
+            <td>${totalTotalWork}</td>
+            <td>${totalEarned}</td>
+            <td>${totalDeposited}</td>
+            <td></td>
+            <td>${totalGooglePay}</td>
+            <td></td>
+            <td>${totalTotalExpense}</td>
+            <td></td>
+          </tr>
+        `;
+        document.querySelector('#entriesTable').appendChild(tfoot);
+
+        document.querySelectorAll('.clearEntry').forEach(button => {
+          button.addEventListener('click', () => {
+            const index = button.getAttribute('data-index');
+            if (confirm('શું તમે ખરેખર આ એન્ટ્રી કાઢી નાખવા માંગો છો?')) {
+              entries.splice(index, 1);
+              saveEntries();
+              renderEntries();
+            }
+          });
+        });
+
+        document.querySelectorAll('.editEntry').forEach(button => {
+          button.addEventListener('click', () => {
+            const index = button.getAttribute('data-index');
+            const entry = entries[index];
+            // Fill form with entry data
+            document.getElementById('date').value = entry.date;
+            document.getElementById('dailyCollection').value = entry.dailyCollection;
+            document.getElementById('work').value = entry.work;
+            document.getElementById('google').value = entry.google;
+            document.getElementById('earned').value = entry.earned;
+            document.getElementById('googleExpenseNote').value = entry.googleExpense;
+            document.getElementById('googlePay').value = entry.googlePay;
+            document.getElementById('cashExpenseNote').value = entry.cashExpenseNote;
+            document.getElementById('totalExpense').value = entry.totalExpense;
+            // Store editing index
+            entryForm.setAttribute('data-edit-index', index);
+            entryForm.scrollIntoView({ behavior: 'smooth' });
+          });
+        });
+      }
+    }
+
+    entryForm.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const editIndex = entryForm.getAttribute('data-edit-index');
+      const dateInput = document.getElementById('date');
+      const date = dateInput.value;
+      if (!date) {
+        alert('કૃપા કરીને તારીખ દાખલ કરો');
+        return;
+      }
+      const gujaratiDay = getGujaratiDayName(date);
+      const dailyCollection = Number(document.getElementById('dailyCollection').value) || 0;
+      const work = Number(document.getElementById('work').value) || 0;
+      const google = Number(document.getElementById('google').value) || 0;
+      const earned = Number(document.getElementById('earned').value) || 0;
+      const googlePay = Number(document.getElementById('googlePay').value) || 0;
+      const googleExpense = document.getElementById('googleExpenseNote').value || '';
+      const cashExpenseNote = document.getElementById('cashExpenseNote').value || '';
+      const totalExpense = Number(document.getElementById('totalExpense').value) || 0;
+      const totalWork = work + google;
+      const deposited = totalWork - earned - dailyCollection - google - totalExpense;
+
+      const entry = {
+        date,
+        gujaratiDay,
+        dailyCollection,
+        work,
+        google,
+        totalWork,
+        earned,
+        deposited,
+        googlePay,
+        googleExpense,
+        cashExpenseNote,
+        totalExpense
+      };
+
+      if (editIndex !== null && editIndex !== undefined && editIndex !== '') {
+        // Update existing entry
+        entries[editIndex] = entry;
+        entryForm.removeAttribute('data-edit-index');
+      } else {
+        // Add new entry
+        entries.push(entry);
+      }
+      saveEntries();
+      renderEntries();
+      entryForm.reset();
+      updateCurrentMonthDisplay();
+    });
+
+    
+  </script>
+
+  <script>
+    document.getElementById('downloadPdfBtn').addEventListener('click', function () {
+      const entriesTable = document.getElementById('entriesTable');
+      html2canvas(entriesTable).then(function (canvas) {
+        const imgData = canvas.toDataURL('image/png');
+        const pdf = new window.jspdf.jsPDF({
+          orientation: 'landscape',
+          unit: 'pt',
+          format: 'a4'
+        });
+        const pageWidth = pdf.internal.pageSize.getWidth();
+        const pageHeight = pdf.internal.pageSize.getHeight();
+        const imgWidth = pageWidth - 40;
+        const imgHeight = canvas.height * imgWidth / canvas.width;
+        pdf.addImage(imgData, 'PNG', 20, 20, imgWidth, imgHeight);
+        pdf.save('entries.pdf');
+      });
+    });
+  </script>
+
+  <script>
+    if ('serviceWorker' in navigator) {
+      navigator.serviceWorker.register('service-worker.js')
+        .then(() => console.log('✅ Service Worker Registered'))
+        .catch(error => console.error('❌ SW Registration Failed:', error));
+    }
+
+    let deferredPrompt;
+    const installBtn = document.getElementById('installAppBtn');
+    window.addEventListener('beforeinstallprompt', (e) => {
+      e.preventDefault();
+      deferredPrompt = e;
+      if (installBtn) installBtn.style.display = 'inline-block';  
+
+      if (installBtn) {
+        installBtn.addEventListener('click', () => {
+          installBtn.style.display = 'none';
+          deferredPrompt.prompt();
+          deferredPrompt.userChoice.then((choiceResult) => {
+            if (choiceResult.outcome === 'accepted') {
+              console.log('✅ User accepted the install prompt');
+            } else {
+              console.log('❌ User dismissed the install prompt');
+            }
+            deferredPrompt = null;
+          });
+        });
+      }
+    });
+  </script>
+</body>
+</html>
