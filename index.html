@@ -164,6 +164,12 @@
     tr:nth-child(even) {
       background: #1f1f1f;
     }
+
+    #selectionTotalFoot {
+        background-color: #1b5e20; /* Dark green background */
+        color: #fff;
+        font-weight: bold;
+    }
     
     .action-btn {
       padding: 0.5rem 1rem;
@@ -414,14 +420,12 @@
   <div class="container">
     <h1>દૈનિક વ્યવસાય રેકોર્ડ</h1>
 
-    <!-- Language Selector -->
     <div style="text-align:right; margin-bottom:1rem;">
       <select id="languageSelector" style="padding:0.5rem; border-radius:8px;">
         <option value="gu">ગુજરાતી</option>
         <option value="en">English</option>
         <option value="hi">हिन्दी</option>
-        <!-- Add more languages here -->
-      </select>
+        </select>
     </div>
     
     <div class="tabs">
@@ -447,11 +451,9 @@
 
       <div class="filter-section">
         <select id="yearSelector" class="text-large">
-          <!-- Years will be populated by JS -->
-        </select>
+          </select>
         <select id="monthSelector" class="text-large">
-          <!-- Months will be populated by JS -->
-        </select>
+          </select>
         <button id="showMonthBtn" class="text-large">મહિનો બતાવો</button>
       </div>
 
@@ -460,6 +462,7 @@
         <table id="entriesTable">
           <thead>
             <tr>
+              <th><input style="width: 25px; height: 25px; cursor: pointer; border-radius: 40%;" type="checkbox" id="selectAllCheckbox" title="Select All"></th>
               <th>ક્રમ સંખ્યા</th>
               <th>તારીખ</th>
               <th>ડેલી</th>
@@ -477,6 +480,8 @@
           </thead>
           <tbody></tbody>
           <tfoot></tfoot>
+          <tfoot id="selectionTotalFoot" class="hidden">
+              </tfoot>
         </table>
       </div>
       
@@ -495,8 +500,7 @@
       
       <h2>જૂનાં મહિનાઓનાં રેકોર્ડ</h2>
       <div id="archivesList" class="archive-list">
-        <!-- Archived months will be populated here -->
-      </div>
+        </div>
     </div>
   </div>
 
@@ -508,6 +512,7 @@ const translations = {
     edit: "એડિટ",
     delete: "કાઢી નાખો",
     total: "કુલ",
+    selectedTotal: "પસંદ કરેલ કુલ",
     noEntries: "કોઈ એન્ટ્રી નથી.",
     showMonth: "મહિનો બતાવો",
     downloadPdf: "PDF ડાઉનલોડ કરો",
@@ -526,6 +531,7 @@ const translations = {
     edit: "Edit",
     delete: "Delete",
     total: "Total",
+    selectedTotal: "Selected Total",
     noEntries: "No entries.",
     showMonth: "Show Month",
     downloadPdf: "Download PDF",
@@ -544,6 +550,7 @@ const translations = {
     edit: "संपादित करें",
     delete: "हटाएं",
     total: "कुल",
+    selectedTotal: "चयनित कुल",
     noEntries: "कोई एंट्री नहीं है।",
     showMonth: "महीना दिखाएं",
     downloadPdf: "PDF डाउनलोड करें",
@@ -556,7 +563,6 @@ const translations = {
     oldRecords: "पुराने महीनों के रिकॉर्ड",
     entries: "एंट्रीज़"
   }
-  // Add more languages here
 };
 
 function setLanguage(lang) {
@@ -572,21 +578,29 @@ function setLanguage(lang) {
   document.getElementById('archiveTab').textContent = t.archiveTab;
   document.getElementById('searchArchiveBtn').textContent = t.search;
   document.getElementById('archiveSearch').placeholder = t.searchPlaceholder;
-  document.querySelector('h2').childNodes[0].textContent = t.currentMonth + ": ";
+  document.querySelector('#currentMonthSection h2').childNodes[0].textContent = t.currentMonth + ": ";
   document.getElementById('noEntries').textContent = t.noEntries;
   document.querySelector('#archivesSection h2').textContent = t.oldRecords;
-  // Update table headers if needed
-  // Update action buttons in table
+  
+  // Update dynamic texts
   document.querySelectorAll('.editEntry').forEach(btn => btn.textContent = t.edit);
   document.querySelectorAll('.clearEntry').forEach(btn => btn.textContent = t.delete);
   document.querySelectorAll('.restore-btn').forEach(btn => btn.textContent = t.search);
-  document.querySelectorAll('.archive-item').forEach(item => {
-    const entriesDiv = item.querySelector('div:nth-child(2)');
-    if (entriesDiv) entriesDiv.textContent = t.entries + ": " + entriesDiv.textContent.split(":")[1];
+  document.querySelectorAll('.archive-item div:nth-child(2)').forEach(div => {
+    div.textContent = t.entries + ": " + div.textContent.split(":")[1];
   });
-  // Update total row
-  document.querySelectorAll('tfoot td[colspan="2"]').forEach(td => td.textContent = t.total);
+  
+  // Update total rows
+  const mainTotalCell = document.querySelector('#entriesTable tfoot td[colspan="3"]');
+  if (mainTotalCell) mainTotalCell.textContent = t.total;
+
+  const selectionTotalCell = document.querySelector('#selectionTotalFoot td:first-child');
+  if (selectionTotalCell) {
+    const count = selectionTotalCell.textContent.match(/\(\d+\)/);
+    selectionTotalCell.textContent = `${t.selectedTotal} ${count ? count[0] : ''}`;
+  }
 }
+
 
 document.getElementById('languageSelector').addEventListener('change', function() {
   setLanguage(this.value);
@@ -643,7 +657,7 @@ document.addEventListener('DOMContentLoaded', function() {
     const blob = new Blob([JSON.stringify(allData, null, 2)], { type: 'application/json' });
     const link = document.createElement('a');
     link.href = URL.createObjectURL(blob);
-    link.download = 'business-backup.json';
+    link.download = `business-backup-${new Date().toISOString().slice(0,10)}.json`;
     link.click();
   });
 </script>
@@ -651,7 +665,8 @@ document.addEventListener('DOMContentLoaded', function() {
 
   <script>
     const entryForm = document.getElementById('entryForm');
-    const entriesTableBody = document.querySelector('#entriesTable tbody');
+    const entriesTable = document.getElementById('entriesTable');
+    const entriesTableBody = entriesTable.querySelector('tbody');
     const noEntriesMsg = document.getElementById('noEntries');
     const currentMonthDisplay = document.getElementById('currentMonthDisplay');
     const currentMonthSection = document.getElementById('currentMonthSection');
@@ -706,18 +721,13 @@ document.addEventListener('DOMContentLoaded', function() {
       const nowMonth = getCurrentMonthKey();
 
       if (storedMonth && storedMonth !== nowMonth) {
-        // Archive the previous month's data if it exists and has entries
         const previousMonthEntries = JSON.parse(localStorage.getItem(storedMonth) || '[]');
         if (previousMonthEntries.length > 0) {
-          // Save to archives with a specific key format
           localStorage.setItem(`archive-${storedMonth}`, JSON.stringify(previousMonthEntries));
-          
-          // Clear the previous month's data from regular storage
           localStorage.removeItem(storedMonth);
         }
       }
       
-      // Update the last saved month to current month
       localStorage.setItem('lastSavedMonth', nowMonth);
       currentMonthKey = nowMonth;
       loadCurrentMonthEntries();
@@ -725,10 +735,8 @@ document.addEventListener('DOMContentLoaded', function() {
 
     function populateArchivesList(searchTerm = '') {
       archivesList.innerHTML = '';
-      let hasArchives = false;
       const archiveKeys = [];
       
-      // Collect all archive keys
       for (let i = 0; i < localStorage.length; i++) {
         const key = localStorage.key(i);
         if (key.startsWith('archive-')) {
@@ -736,10 +744,8 @@ document.addEventListener('DOMContentLoaded', function() {
         }
       }
       
-      // Sort archives by date (newest first)
       archiveKeys.sort().reverse();
       
-      // Filter by search term if provided
       const filteredKeys = searchTerm ? 
         archiveKeys.filter(key => {
           const monthYear = key.replace('archive-', '');
@@ -756,7 +762,6 @@ document.addEventListener('DOMContentLoaded', function() {
       }
       
       filteredKeys.forEach(key => {
-        hasArchives = true;
         const monthYear = key.replace('archive-', '');
         const [year, month] = monthYear.split('-');
         const archiveData = JSON.parse(localStorage.getItem(key) || '[]');
@@ -771,13 +776,10 @@ document.addEventListener('DOMContentLoaded', function() {
         archivesList.appendChild(archiveItem);
       });
       
-      // Add event listeners to view buttons
       document.querySelectorAll('.restore-btn').forEach(btn => {
         btn.addEventListener('click', function() {
           const archiveKey = this.getAttribute('data-key');
           viewArchive(archiveKey);
-          
-          // Switch to current tab to show the data
           currentTab.click();
         });
       });
@@ -787,13 +789,11 @@ document.addEventListener('DOMContentLoaded', function() {
       const archiveData = JSON.parse(localStorage.getItem(archiveKey) || '[]');
       const monthYear = archiveKey.replace('archive-', '');
       
-      // Set current month to the archive month
       currentMonthKey = monthYear;
       entries = archiveData;
-      saveEntries();
+      saveEntries(); // Temporarily save to current month view
       renderEntries();
       
-      // Update the filter selectors to show the archived month
       const [year, month] = monthYear.split('-');
       document.getElementById('yearSelector').value = year;
       document.getElementById('monthSelector').value = month;
@@ -801,10 +801,8 @@ document.addEventListener('DOMContentLoaded', function() {
       updateCurrentMonthDisplay();
     }
 
-    // Initialize the application
     checkMonthChangeAndArchive();
 
-    // Tab functionality
     currentTab.addEventListener('click', () => {
       currentTab.classList.add('active');
       archiveTab.classList.remove('active');
@@ -820,7 +818,6 @@ document.addEventListener('DOMContentLoaded', function() {
       populateArchivesList();
     });
 
-    // Archive search functionality
     searchArchiveBtn.addEventListener('click', () => {
       populateArchivesList(archiveSearch.value);
     });
@@ -831,14 +828,12 @@ document.addEventListener('DOMContentLoaded', function() {
       }
     });
 
-    // Populate monthSelector with available months from localStorage
     function populateYearMonthSelectors() {
       const yearSelector = document.getElementById('yearSelector');
       const monthSelector = document.getElementById('monthSelector');
       yearSelector.innerHTML = '';
       monthSelector.innerHTML = '';
 
-      // Years from 2020 to current year + 1
       const currentYear = new Date().getFullYear();
       for (let y = 2020; y <= currentYear + 1; y++) {
         const opt = document.createElement('option');
@@ -847,15 +842,13 @@ document.addEventListener('DOMContentLoaded', function() {
         yearSelector.appendChild(opt);
       }
 
-      // Months
       for (let m = 1; m <= 12; m++) {
         const opt = document.createElement('option');
         opt.value = String(m).padStart(2, '0');
-        opt.textContent = m;
+        opt.textContent = getGujaratiMonthName(m); // Show month name
         monthSelector.appendChild(opt);
       }
 
-      // Set current year/month as selected
       const [currentYearStr, currentMonthStr] = currentMonthKey.split('-');
       yearSelector.value = currentYearStr;
       monthSelector.value = currentMonthStr;
@@ -866,7 +859,6 @@ document.addEventListener('DOMContentLoaded', function() {
       const month = document.getElementById('monthSelector').value;
       const key = `${year}-${month}`;
       
-      // Check if this is an archived month
       const archiveKey = `archive-${key}`;
       if (localStorage.getItem(archiveKey)) {
         viewArchive(archiveKey);
@@ -877,15 +869,75 @@ document.addEventListener('DOMContentLoaded', function() {
       }
     });
 
-    // Call this after DOM is ready
     populateYearMonthSelectors();
     updateCurrentMonthDisplay();
 
-    // Only show entries for the selected month in the table
+    function updateSelectionSum() {
+        const selectionFoot = document.getElementById('selectionTotalFoot');
+        const selectedCheckboxes = document.querySelectorAll('#entriesTable tbody .row-checkbox:checked');
+        const lang = document.getElementById('languageSelector').value;
+        const t = translations[lang] || translations.gu;
+
+        if (selectedCheckboxes.length === 0) {
+            selectionFoot.classList.add('hidden');
+            return;
+        }
+
+        selectionFoot.classList.remove('hidden');
+
+        let sumDaily = 0, sumWork = 0, sumGoogle = 0, sumTotalWork = 0, sumEarned = 0, sumDeposited = 0, sumGooglePay = 0, sumTotalExpense = 0;
+
+        selectedCheckboxes.forEach(cb => {
+            const rowIndex = cb.closest('tr').getAttribute('data-index');
+            const entry = entries[rowIndex];
+            if (entry) {
+                sumDaily += Number(entry.dailyCollection) || 0;
+                sumWork += Number(entry.work) || 0;
+                sumGoogle += Number(entry.google) || 0;
+                sumTotalWork += Number(entry.totalWork) || 0;
+                sumEarned += Number(entry.earned) || 0;
+                sumDeposited += Number(entry.deposited) || 0;
+                sumGooglePay += Number(entry.googlePay) || 0;
+                sumTotalExpense += Number(entry.totalExpense) || 0;
+            }
+        });
+
+        selectionFoot.innerHTML = `
+            <tr>
+                <td colspan="3">${t.selectedTotal} (${selectedCheckboxes.length})</td>
+                <td>${sumDaily}</td>
+                <td>${sumWork}</td>
+                <td>${sumGoogle}</td>
+                <td>${sumTotalWork}</td>
+                <td>${sumEarned}</td>
+                <td>${sumDeposited}</td>
+                <td></td>
+                <td>${sumGooglePay}</td>
+                <td></td>
+                <td>${sumTotalExpense}</td>
+                <td></td>
+            </tr>
+        `;
+    }
+
+    entriesTable.addEventListener('change', (e) => {
+        if (e.target.id === 'selectAllCheckbox') {
+            const isChecked = e.target.checked;
+            entriesTable.querySelectorAll('tbody .row-checkbox').forEach(cb => cb.checked = isChecked);
+        }
+
+        if (e.target.type === 'checkbox') {
+            updateSelectionSum();
+        }
+    });
+
     function renderEntries() {
       entriesTableBody.innerHTML = '';
+      const selectAllCheckbox = document.getElementById('selectAllCheckbox');
+      if(selectAllCheckbox) selectAllCheckbox.checked = false;
+
       let totalDaily = 0, totalWork = 0, totalGoogle = 0, totalTotalWork = 0, totalEarned = 0, totalDeposited = 0;
-      let totalGooglePay = 0, totalGoogleExpense = '', totalCashExpenseNote = '', totalTotalExpense = 0;
+      let totalGooglePay = 0, totalTotalExpense = 0;
 
       if (entries.length === 0) {
         noEntriesMsg.style.display = 'block';
@@ -893,6 +945,7 @@ document.addEventListener('DOMContentLoaded', function() {
         noEntriesMsg.style.display = 'none';
         entries.forEach((entry, index) => {
           const tr = document.createElement('tr');
+          tr.setAttribute('data-index', index);
 
           function formatDate(dateString) {
             const [year, month, day] = dateString.split('-');
@@ -902,6 +955,7 @@ document.addEventListener('DOMContentLoaded', function() {
           const gujaratiDay = entry.gujaratiDay || getGujaratiDayName(entry.date);
 
           tr.innerHTML = `
+            <td><input style="width: 25px; height: 25px; cursor: pointer; border-radius: 40%;" type="checkbox" class="row-checkbox"></td>
             <td>${index + 1}</td>
             <td>${formatDate(entry.date)} (${gujaratiDay})</td>
             <td>${entry.dailyCollection}</td>
@@ -910,7 +964,7 @@ document.addEventListener('DOMContentLoaded', function() {
             <td>${entry.totalWork}</td>
             <td>${entry.earned}</td>
             <td>${entry.deposited}</td>
-            <td>${entry.googleExpense}</td>
+            <td>${entry.googleExpenseNote || ''}</td>
             <td>${entry.googlePay}</td>
             <td>${entry.cashExpenseNote || ''}</td>
             <td>${entry.totalExpense}</td>
@@ -921,7 +975,6 @@ document.addEventListener('DOMContentLoaded', function() {
           `;
           entriesTableBody.appendChild(tr);
 
-          // Subtotals
           totalDaily += Number(entry.dailyCollection) || 0;
           totalWork += Number(entry.work) || 0;
           totalGoogle += Number(entry.google) || 0;
@@ -932,11 +985,10 @@ document.addEventListener('DOMContentLoaded', function() {
           totalTotalExpense += Number(entry.totalExpense) || 0;
         });
 
-        // Add subtotal row
-        const tfoot = document.querySelector('#entriesTable tfoot') || document.createElement('tfoot');
+        const tfoot = entriesTable.querySelector('tfoot:not(#selectionTotalFoot)');
         tfoot.innerHTML = `
           <tr style="background:#222;color:gold;font-weight:bold;">
-            <td colspan="2">કુલ</td>
+            <td colspan="3">કુલ</td>
             <td>${totalDaily}</td>
             <td>${totalWork}</td>
             <td>${totalGoogle}</td>
@@ -950,8 +1002,7 @@ document.addEventListener('DOMContentLoaded', function() {
             <td></td>
           </tr>
         `;
-        document.querySelector('#entriesTable').appendChild(tfoot);
-
+        
         document.querySelectorAll('.clearEntry').forEach(button => {
           button.addEventListener('click', () => {
             const index = button.getAttribute('data-index');
@@ -967,29 +1018,28 @@ document.addEventListener('DOMContentLoaded', function() {
           button.addEventListener('click', () => {
             const index = button.getAttribute('data-index');
             const entry = entries[index];
-            // Fill form with entry data
             document.getElementById('date').value = entry.date;
             document.getElementById('dailyCollection').value = entry.dailyCollection;
             document.getElementById('work').value = entry.work;
             document.getElementById('google').value = entry.google;
             document.getElementById('earned').value = entry.earned;
-            document.getElementById('googleExpenseNote').value = entry.googleExpense;
+            document.getElementById('googleExpenseNote').value = entry.googleExpenseNote;
             document.getElementById('googlePay').value = entry.googlePay;
             document.getElementById('cashExpenseNote').value = entry.cashExpenseNote;
             document.getElementById('totalExpense').value = entry.totalExpense;
-            // Store editing index
             entryForm.setAttribute('data-edit-index', index);
             entryForm.scrollIntoView({ behavior: 'smooth' });
           });
         });
       }
+      updateSelectionSum(); // Reset selection sum
+      setLanguage(document.getElementById('languageSelector').value); // Re-apply language translations
     }
 
     entryForm.addEventListener('submit', (e) => {
       e.preventDefault();
       const editIndex = entryForm.getAttribute('data-edit-index');
-      const dateInput = document.getElementById('date');
-      const date = dateInput.value;
+      const date = document.getElementById('date').value;
       if (!date) {
         alert('કૃપા કરીને તારીખ દાખલ કરો');
         return;
@@ -1000,33 +1050,21 @@ document.addEventListener('DOMContentLoaded', function() {
       const google = Number(document.getElementById('google').value) || 0;
       const earned = Number(document.getElementById('earned').value) || 0;
       const googlePay = Number(document.getElementById('googlePay').value) || 0;
-      const googleExpense = document.getElementById('googleExpenseNote').value || '';
+      const googleExpenseNote = document.getElementById('googleExpenseNote').value || '';
       const cashExpenseNote = document.getElementById('cashExpenseNote').value || '';
       const totalExpense = Number(document.getElementById('totalExpense').value) || 0;
       const totalWork = work + google;
-      const deposited = totalWork - earned - dailyCollection - google - totalExpense;
+      const deposited = totalWork - earned - dailyCollection - googlePay - totalExpense;
 
       const entry = {
-        date,
-        gujaratiDay,
-        dailyCollection,
-        work,
-        google,
-        totalWork,
-        earned,
-        deposited,
-        googlePay,
-        googleExpense,
-        cashExpenseNote,
-        totalExpense
+        date, gujaratiDay, dailyCollection, work, google, totalWork, earned,
+        deposited, googlePay, googleExpenseNote, cashExpenseNote, totalExpense
       };
 
       if (editIndex !== null && editIndex !== undefined && editIndex !== '') {
-        // Update existing entry
         entries[editIndex] = entry;
         entryForm.removeAttribute('data-edit-index');
       } else {
-        // Add new entry
         entries.push(entry);
       }
       saveEntries();
@@ -1034,26 +1072,37 @@ document.addEventListener('DOMContentLoaded', function() {
       entryForm.reset();
       updateCurrentMonthDisplay();
     });
-
     
+    // Initial render
+    renderEntries();
   </script>
 
   <script>
     document.getElementById('downloadPdfBtn').addEventListener('click', function () {
+      const { jsPDF } = window.jspdf;
       const entriesTable = document.getElementById('entriesTable');
+      
+      // Temporarily hide action column and checkboxes for PDF
+      entriesTable.querySelectorAll('th:last-child, td:last-child, th:first-child, td:first-child').forEach(el => el.style.display = 'none');
+      
       html2canvas(entriesTable).then(function (canvas) {
+        // Show the columns again after capture
+        entriesTable.querySelectorAll('th:last-child, td:last-child, th:first-child, td:first-child').forEach(el => el.style.display = '');
+
         const imgData = canvas.toDataURL('image/png');
-        const pdf = new window.jspdf.jsPDF({
+        const pdf = new jsPDF({
           orientation: 'landscape',
           unit: 'pt',
           format: 'a4'
         });
         const pageWidth = pdf.internal.pageSize.getWidth();
         const pageHeight = pdf.internal.pageSize.getHeight();
-        const imgWidth = pageWidth - 40;
-        const imgHeight = canvas.height * imgWidth / canvas.width;
-        pdf.addImage(imgData, 'PNG', 20, 20, imgWidth, imgHeight);
-        pdf.save('entries.pdf');
+        const imgWidth = canvas.width;
+        const imgHeight = canvas.height;
+        const ratio = Math.min(pageWidth / imgWidth, pageHeight / imgHeight);
+
+        pdf.addImage(imgData, 'PNG', 0, 0, imgWidth * ratio, imgHeight * ratio);
+        pdf.save(`entries-${currentMonthKey}.pdf`);
       });
     });
   </script>
@@ -1064,29 +1113,6 @@ document.addEventListener('DOMContentLoaded', function() {
         .then(() => console.log('✅ Service Worker Registered'))
         .catch(error => console.error('❌ SW Registration Failed:', error));
     }
-
-    let deferredPrompt;
-    const installBtn = document.getElementById('installAppBtn');
-    window.addEventListener('beforeinstallprompt', (e) => {
-      e.preventDefault();
-      deferredPrompt = e;
-      if (installBtn) installBtn.style.display = 'inline-block';  
-
-      if (installBtn) {
-        installBtn.addEventListener('click', () => {
-          installBtn.style.display = 'none';
-          deferredPrompt.prompt();
-          deferredPrompt.userChoice.then((choiceResult) => {
-            if (choiceResult.outcome === 'accepted') {
-              console.log('✅ User accepted the install prompt');
-            } else {
-              console.log('❌ User dismissed the install prompt');
-            }
-            deferredPrompt = null;
-          });
-        });
-      }
-    });
   </script>
 </body>
 </html>
