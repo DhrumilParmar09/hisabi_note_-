@@ -1039,7 +1039,8 @@ document.addEventListener('DOMContentLoaded', function() {
     entryForm.addEventListener('submit', (e) => {
       e.preventDefault();
       const editIndex = entryForm.getAttribute('data-edit-index');
-      const date = document.getElementById('date').value;
+      const dateInput = document.getElementById('date');
+      const date = dateInput.value;
       if (!date) {
         alert('કૃપા કરીને તારીખ દાખલ કરો');
         return;
@@ -1050,21 +1051,33 @@ document.addEventListener('DOMContentLoaded', function() {
       const google = Number(document.getElementById('google').value) || 0;
       const earned = Number(document.getElementById('earned').value) || 0;
       const googlePay = Number(document.getElementById('googlePay').value) || 0;
-      const googleExpenseNote = document.getElementById('googleExpenseNote').value || '';
+      const googleExpense = document.getElementById('googleExpenseNote').value || '';
       const cashExpenseNote = document.getElementById('cashExpenseNote').value || '';
       const totalExpense = Number(document.getElementById('totalExpense').value) || 0;
       const totalWork = work + google;
-      const deposited = totalWork - earned - dailyCollection - googlePay - totalExpense;
+      const deposited = totalWork - earned - dailyCollection - google - totalExpense;
 
       const entry = {
-        date, gujaratiDay, dailyCollection, work, google, totalWork, earned,
-        deposited, googlePay, googleExpenseNote, cashExpenseNote, totalExpense
+        date,
+        gujaratiDay,
+        dailyCollection,
+        work,
+        google,
+        totalWork,
+        earned,
+        deposited,
+        googlePay,
+        googleExpense,
+        cashExpenseNote,
+        totalExpense
       };
 
       if (editIndex !== null && editIndex !== undefined && editIndex !== '') {
+        // Update existing entry
         entries[editIndex] = entry;
         entryForm.removeAttribute('data-edit-index');
       } else {
+        // Add new entry
         entries.push(entry);
       }
       saveEntries();
